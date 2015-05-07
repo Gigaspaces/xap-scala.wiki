@@ -2,7 +2,7 @@
 
 ## Table of contents
 
-[1. Requirements](#requirements)
+1. [Requirements](#requirements)
 
 ## 1. <a name="requirements"/>Requirements
 
