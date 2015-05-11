@@ -1,5 +1,7 @@
 # XAP Scala - Reference documentation
 
+Integration between XAP (Java) and Scala language is possible, since both use JVM, which makes pieces of compiled Scala code (except a few examples) usable in XAP. The main goal of the XAP-Scala project is to provide certain mechanisms to make XAP-Scala cooperation even easier.
+
 ## Table of contents
 
 1. [Requirements](#requirements)
