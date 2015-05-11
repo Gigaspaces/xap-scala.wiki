@@ -104,8 +104,12 @@ val mutableData = MutablePropsData("id1", "content")
 mutableData.setContent("new-content")
 
 val immutableData = ImmutablePropsData("id2", "content")
-// immutableData.setContent("new-content") -> value setContent is not a member of ImmutablePropsData
-// immutableData.data = "new-content" -> reassignment to val
+
+// error -> value setContent is not a member of ImmutablePropsData
+// immutableData.setContent("new-content")
+
+// error -> reassignment to val
+// immutableData.data = "new-content"
 ```
 
 ### Considerations
@@ -156,7 +160,7 @@ xap> val Some(gigaSpace) = getGigaSpace("mySpace")
 gigaSpace: org.openspaces.core.GigaSpace = mySpace_container:mySpace
 ```
 
-Now we'll execute some tasks using another helper method:
+Now we'll execute a task using another helper method:
 
 ```scala
 xap> execute(gigaSpace) { holder =>
@@ -178,7 +182,7 @@ xap> gigaSpace.write(Data(id = "id1", content = "my data content"))
 res2: com.j_spaces.core.LeaseContext[Data] = SpaceEntryLease[uid=-792314720^58^id1^0^0,typeName=Data,routingValue=id1,expirationTime=9223372036854775807]
 ```
 
-Now execute a task that reads this entry and returns is `content` property:
+Now execute a task that reads this entry and returns `content` property:
 
 ```scala
 xap> execute(gigaSpace) { holder =>
