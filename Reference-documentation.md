@@ -10,13 +10,35 @@ Integration between XAP (Java) and Scala language is possible, since both use JV
 
 3. [Constructor Based Properties] (#constructor_based_properties)
 
+ 3.1. [Space class example] (#space_class_example)
+
+ 3.2. [Considerations] (#considerations)
+
 4. [Enhanced Scala REPL] (#enhanced_scala_repl)
+
+ 4.1. [Demo setup] (#demo_setup)
+
+ 4.2. [The demo] (#the_demo)
+
+ 4.3. [Configuration] (#configuration)
 
 5. [Predicate Based Queries] (#predicate_based_queries)
 
+ 5.1. [Usage] (#usage)
+
+ 5.2. [Supported queries] (#supported_queries)
+
 6. [Scripting Executor] (#scripting_executor)
 
+ 6.1. [Scripting configuration] (#scripting_configuration)
+
+ 6.2. [Types of scripts] (#types_of_scripts)
+
+ 6.3. [Scripting example] (#scripting_example)
+
 7. [Scala Task Execution] (#scala_task_execution)
+
+ 7.1. [Task usage] (#task_usage)
 
 ## <a name="requirements"/>Requirements
 
@@ -39,7 +61,7 @@ All of them will be described in more detail in the next paragraphs.
 
 Space classes are annotated so that analysis on their properties can be performed. By default, the properties are bean properties (the ones with corresponding getters and setters methods). The `com.gigaspaces.annotation.pojo.SpaceClassConstructor` annotation modifies this behavior so that properties are based on parameters defined in constructor. This allows data class properties to be immutable.
 
-### Example
+### <a name="space_class_example"/>Space class example
 
 ```scala
 package org.openspaces.scala.example.data
@@ -204,7 +226,7 @@ Predicate is a term that originates from mathematical logic. Basically it means 
 
 Support for predicate based queries on the `GigaSpace` proxy has been in added. This support is based on the new macros feature introduced in Scala 2.10.  Each predicate based query is transformed during compilation into an equivalent [SQLQuery](http://docs.gigaspaces.com/xap101/scala-predicate-based-queries.html).
 
-# Usage
+### <a name="usage"/>Usage
 
 To use predicate based queries, import `import org.openspaces.scala.core.ScalaGigaSpacesImplicits._` into scope. Then call the `predicate` method on the `GigaSpace` instance as demonstrated:
 
@@ -221,9 +243,9 @@ val john = predicateGigaSpace read { person: Person => person.name == "John" }
 
 This query will return objects of class Person with name 'John'. `ScalaGigaSpacesImplicits` contains wrapper class that is implicitly constructed from a `GigaSpace` instance. It adds predicate based queries, among other features.
 
-# Supported Queries
+### <a name="supported_queries"/>Supported Queries
 
-## Example data class
+#### Example data class
 
 For the purpose of demonstration, we will use the following example data class
 
@@ -251,7 +273,7 @@ case class Person @SpaceClassConstructor() (
 )
 ```
 
-## Translations
+#### Translations
 
 |Predicate Query|Translated SQL Query|
 |:--------------|:-------------------|
@@ -283,7 +305,7 @@ case class Person @SpaceClassConstructor() (
 
 [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html) feature has been extended and now supports Scala based script execution.
 
-### Configuration
+### <a name="scripting_configuration"/>Scripting configuration
 
 Here is how you would configure a processing unit to run a scripting executor with scala support and use it from a client proxy. For detailed information on the `Scripting Executor` framework, see [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html).
 
@@ -335,7 +357,7 @@ Here is how you would configure a processing unit to run a scripting executor wi
 </os-remoting:executor-proxy>
 ```
 
-### Usage
+### <a name="types_of_scripts"/>Types of scripts
 
 3 new [Script](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/Script.html) implementations have been added to support compilation and caching of compiled scala scripts. These provide the ability to explicitly set the static type for script parameters which is required when the runtime type is not public. In most cases, there is no need to define these as they can be deduced to use the parameter runtime type.
 
@@ -343,7 +365,7 @@ Here is how you would configure a processing unit to run a scripting executor wi
 - `org.openspaces.remoting.scripting.ScalaTypedStaticResourceScript` which extends [StaticResourceScript](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/StaticResourceScript.html).
 - `org.openspaces.remoting.scripting.ScalaTypedResourceLazyLoadingScript` which extends [ResourceLazyLoadingScript](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/ResourceLazyLoadingScript.html).
 
-### Example
+### <a name="scripting_example"/>Scripting example
 
 ```scala
 val code = """
@@ -365,14 +387,11 @@ val result = executor.execute(script)
 println("Script execution result: " + result)
 ```
 
-
-7. [Scala Task Execution] (#scala_task_execution)
-
 ## <a name="scala_task_execution"/>Scala Task Execution
 
 A wrapper around the `XAP` API provides some sugaring on top of the `GigaSpace#execute` methods.
 
-### Usage
+### <a name="task_usage"/>Task usage
 
 Import `org.openspaces.scala.core.ScalaGigaSpacesImplicits.ScalaEnhancedGigaSpaceWrapper` into scope to use the methods demonstrated below.
 Some examples:
