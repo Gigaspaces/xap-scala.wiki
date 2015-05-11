@@ -16,6 +16,8 @@ Integration between XAP (Java) and Scala language is possible, since both use JV
 
 6. [Scripting Executor] (#scripting_executor)
 
+7. [Scala Task Execution] (#scala_task_execution)
+
 ## <a name="requirements"/>Requirements
 
 XAP integrates with scala 2.11.x, current version of scala is 2.11.6. All versions from 2.11.0 up to 2.11.6 are supported by XAP. Scala basic JARs (e.g. scala-library.jar, scala-compiler.jar) that are installed along with Scala have to be located by XAP. This can be achieved in two ways: either copy the scala JARs to the `$GS_HOME/libs/platform/scala/lib` directory or set `$SCALA_JARS` variable in `$GS_HOME/bin/setenv.sh` (or `setenv.bat`) to point to directory with mentioned scala JARs.
@@ -361,4 +363,39 @@ val script = new ScalaTypedStaticScript("myScript", "scala", code)
 val result = executor.execute(script)
 
 println("Script execution result: " + result)
+```
+
+
+7. [Scala Task Execution] (#scala_task_execution)
+
+## <a name="scala_task_execution"/>Scala Task Execution
+
+A wrapper around the `XAP` API provides some sugaring on top of the `GigaSpace#execute` methods.
+
+### Usage
+
+Import `org.openspaces.scala.core.ScalaGigaSpacesImplicits.ScalaEnhancedGigaSpaceWrapper` into scope to use the methods demonstrated below.
+Some examples:
+
+```scala
+/** Import GigaSpace implicits into scope */
+import org.openspaces.scala.core.ScalaGigaSpacesImplicits._
+
+...
+
+gigaSpace write Data(id = 1, routing = 2, data = "some data")
+gigaSpace write Data(id = 2, routing = 3, data = "some other data")
+
+val asyncFuture1 = gigaSpace.execute { gigaSpace: GigaSpace =>
+  gigaSpace.readById(classOf[Data], 1l)
+}
+
+println("Execute1 result: " + asyncFuture1.get())
+
+val asyncFuture2 = gigaSpace.execute(
+  { gigaSpace: GigaSpace => gigaSpace.read(Data()).data } /* map */,
+  { results: Seq[AsyncResult[String]] => results.map { _.getResult() }.mkString } /* reduce */
+)
+
+println("Map reduce result: " + asyncFuture2.get())
 ```
