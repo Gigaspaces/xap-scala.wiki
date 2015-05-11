@@ -334,6 +334,8 @@ Here is how you would configure a processing unit to run a scripting executor wi
 
 #### Processing Unit Configuration
 
+Below is presented configuration of a processing unit executing scripts. This piece should be inserted into pu.xml file.
+
 ```xml
 <os-core:embedded-space id="space" name="mySpace"/>
 
@@ -343,8 +345,8 @@ Here is how you would configure a processing unit to run a scripting executor wi
   <property name="executors">
     <map>
       <entry key="scala">
-	<bean class="org.openspaces.remoting.scripting.ScalaLocalScriptExecutor">
-	</bean>
+        <bean class="org.openspaces.remoting.scripting.ScalaLocalScriptExecutor">
+        </bean>
       </entry>
     </map>
   </property>
@@ -358,6 +360,8 @@ Here is how you would configure a processing unit to run a scripting executor wi
   <os-events:listener ref="serviceExporter"/>
 </os-events:polling-container>
 ```
+
+Please note that `scriptingExecutorImpl` bean should contain a mapping for 'Scala' type of script. Unknown types of scripts are handled by default executor, what is not desired for Scala scripts.
 
 #### Client Side Configuration
 
