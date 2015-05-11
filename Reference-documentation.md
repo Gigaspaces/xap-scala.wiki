@@ -101,4 +101,62 @@ val predicateGigaSpace = gigaSpace.predicate
 val john = predicateGigaSpace read { person: Person => person.name == "John" }
 ```
 
-This query will return objects of class Person with name 'John'. ScalaGigaSpacesImplicits contains wrapper class that is implicitly constructed from a GigaSpace object. It adds predicate based queries, among other features.
+This query will return objects of class Person with name 'John'. `ScalaGigaSpacesImplicits` contains wrapper class that is implicitly constructed from a `GigaSpace` instance. It adds predicate based queries, among other features.
+
+# Supported Queries
+
+## Example data class
+
+For the purpose of demonstration, we will use the following example data class
+
+```scala
+case class Person @SpaceClassConstructor() (
+
+  @BeanProperty
+  @SpaceId
+  id: String = null,
+
+  @BeanProperty
+  name: String = null,
+
+  @BeanProperty
+  @SpaceProperty(nullValue = "-1")
+  @SpaceIndex(`type` = SpaceIndexType.EXTENDED)
+  height: Int = -1,
+
+  @BeanProperty
+  birthday: Date = null,
+
+  @BeanProperty
+  son: Person = null
+
+)
+```
+
+## Translations
+
+|Predicate Query|Translated SQL Query|
+|:--------------|:-------------------|
+|`==` <br> predicateGigaSpace read { person: Person =><br> person.name == "john" <br>} | `=` <br>  gigaSpace read new SQLQuery(classOf[Person], <br> "name = ?", "john"<br>) |
+|`!=` <br> predicateGigaSpace read { person: Person =><br> person.name != "john" <br>} | `<>` <br> gigaSpace read new SQLQuery(classOf[Person], <br> "name <> ?", "john"<br>) |
+|`>` <br> predicateGigaSpace read { person: Person =><br> person.height > 10 <br>} | `>` <br> gigaSpace read new SQLQuery(classOf[Person], <br> "height > ?", 10: Integer<br>) |
+|`>=` <br> predicateGigaSpace read { person: Person =><br> person.height >= 10 <br>} | `>=` <br> gigaSpace read new SQLQuery(classOf[Person], <br> "height >= ?", 10: Integer<br>) |
+|`<` <br> predicateGigaSpace read { person: Person =><br> person.height < 10<br>} | `<` <br>  gigaSpace read new SQLQuery(classOf[Person], <br> "height < ?", 10: Integer<br>) |
+|`<=` <br> predicateGigaSpace read { person: Person =><br>  person.height <= 10<br> } | `<=` <br>  gigaSpace read new SQLQuery(classOf[Person], <br>  "height <= ?", 10: Integer<br>) |
+|`&&` <br> predicateGigaSpace read { person: Person =><br>  person.height > 10 && person.height < 100<br>} | `AND`<br> gigaSpace read new SQLQuery(classOf[Person], <br>  "( height > ? ) AND ( height < ? )", <br>  10: Integer, 100: Integer)|
+|`||` <br> predicateGigaSpace read { person: Person =><br>  person.height < 10 \| person.height > 100<br>} | `OR`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "( height < ? ) OR ( height > ? )", <br>  10: Integer, 100: Integer) |
+|`eq null` <br> predicateGigaSpace read { person: Person =><br>  person.name eq null<br> } | `is null`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "name is null", QueryResultType.OBJECT<br> ) |
+|`ne null` <br> predicateGigaSpace read { person: Person =><br>  person.name ne null<br> } | `is NOT null`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "name is NOT null", QueryResultType.OBJECT<br>) |
+|`like` <br>//  Implicit conversion on java.lang.String<br>predicateGigaSpace read { person: Person =><br>  person.name like "j%"<br>}| `like`<br><br> gigaSpace read new SQLQuery(classOf[Person], <br>  "name like 'j%'", QueryResultType.OBJECT<br>) |
+|`notLike` <br>predicateGigaSpace read { person: Person =><br>  person.name notLike "j%"<br>} | `NOT like`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "name NOT like 'j%'", QueryResultType.OBJECT<br>) |
+|`rlike` <br>predicateGigaSpace read { person: Person =><br>  person.name rlike "j.\*"<br>} | `rlike`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "name rlike 'j.\*'", QueryResultType.OBJECT<br>) |
+|`Nested Queries` <br> predicateGigaSpace read { person: Person =><br> person.son.name == "dave"<br>} |<br>gigaSpace read new SQLQuery(classOf[Person], <br> "son.name = ?", "dave"<br>) |
+|`Date` <br>// implicit conversion on java.util.Date<br>predicateGigaSpace read { person: Person =><br>  person.birthday < janesBirthday<br>} |<br><br>gigaSpace read new SQLQuery(classOf[Person], <br>  "birthday < ?", janesBirthday<br>) |
+|`Date` <br> predicateGigaSpace read { person: Person =><br> person.birthday <= janesBirthday<br>} |<br>gigaSpace read new SQLQuery(classOf[Person], <br> "birthday <= ?", janesBirthday<br>) |
+|`Date` <br> predicateGigaSpace read { person: Person =><br>  person.birthday > janesBirthday<br>} |<br>gigaSpace read new SQLQuery(classOf[Person], <br> "birthday > ?", janesBirthday<br>) |
+|`Date` <br> predicateGigaSpace read { person: Person =><br>  person.birthday >= janesBirthday<br>} |<br>gigaSpace read new SQLQuery(classOf[Person], <br> "birthday >= ?", janesBirthday<br>) |
+|`select` <br>// select is imported into scope<br>predicateGigaSpace read { person: Person =><br> select(person.name, person.birthday)<br> person.id == someId<br>} | <br>setProjections gigaSpace read new SQLQuery(classOf[Person], <br> "id = ?", someId<br>).setProjections("name, birthday") |
+|`orderBy`<br>// orderBy is imported into scope<br>predicateGigaSpace read { person: Person =><br> orderBy(person.birthday)<br>  person.nickName eq null<br>} | `ORDER BY`<br><br> gigaSpace read new SQLQuery(classOf[Person], <br>  "nickName is null ORDER BY birthday", <br>  QueryResultType.OBJECT<br>) |
+|`orderBy().ascending`<br>predicateGigaSpace read { person: Person =><br>  orderBy(person.birthday)==.ascending<br> person.nickName eq null<br>} | `ORDER BY ... ASC`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "nickName is null ORDER BY birthday ASC", <br>  QueryResultType.OBJECT<br>) |
+|`orderBy().descending`<br>predicateGigaSpace read { person: Person =><br>  orderBy(person.birthday).descending<br> person.nickName eq null<br>} | `ORDER BY ... DESC`<br> gigaSpace read new SQLQuery(classOf[Person], <br>  "nickName is null ORDER BY birthday DESC", <br>  QueryResultType.OBJECT<br>) |
+|`groupBy`<br>// groupBy is imported into scope<br>predicateGigaSpace read { person: Person =><br>  groupBy(person.birthday)<br>  person.nickName eq null<br>} | `GROUP BY`<br><br> gigaSpace read new SQLQuery(classOf[Person], <br>  "nickName is null GROUP BY birthday", <br>  QueryResultType.OBJECT<br>) |
