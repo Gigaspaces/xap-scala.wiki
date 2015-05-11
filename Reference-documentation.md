@@ -42,6 +42,8 @@ Integration between XAP (Java) and Scala language is possible, since both use JV
 
  7.1. [Task usage] (#task_usage)
 
+8. [Exemplary project] (#exemplary_project)
+
 ## <a name="requirements"/>Requirements
 
 XAP integrates with scala 2.11.x, current version of scala is 2.11.6. All versions from 2.11.0 up to 2.11.6 are supported by XAP. Scala basic JARs (e.g. scala-library.jar, scala-compiler.jar) that are installed along with Scala have to be located by XAP. This can be achieved in two ways: either copy the scala JARs to the `$GS_HOME/libs/platform/scala/lib` directory or set `$SCALA_JARS` variable in `$GS_HOME/bin/setenv.sh` (or `setenv.bat`) to point to directory with mentioned scala JARs.
@@ -439,3 +441,7 @@ val asyncFuture2 = gigaSpace.execute(
 
 println("Map reduce result: " + asyncFuture2.get())
 ```
+
+### <a name="exemplary_project"/>Exemplary project
+
+# TODO
