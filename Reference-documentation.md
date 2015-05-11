@@ -112,7 +112,7 @@ val immutableData = ImmutablePropsData("id2", "content")
 // immutableData.data = "new-content"
 ```
 
-### Considerations
+### <a name="considerations"/>Considerations
 
 * Each property defined in the specified constructor must have a matching bean getter method. This method can be generated automatically by the compiler by using the `@BeanProperty` annotation. If custom behavior is required, the getter method can be written explicitly.
 * To extract the names from the constructor parameters, it is required that the classes will be compiled with debug information.
@@ -122,12 +122,12 @@ val immutableData = ImmutablePropsData("id2", "content")
 
 Following is a short demo of what can be done with the XAP scala shell. It should be noted that this shell is a regular Scala REPL with some initial imports and initialization code.
 
-### Demo Setup
+### <a name="demo_setup"/>Demo Setup
 
 - Run `$GS_HOME/bin/gs-agent.sh` (or `.bat`)
 - Start the shell `$GS_HOME/tools/scala/shell.sh` (or `.bat`)
 
-### The Demo
+### <a name="the_demo"/>The Demo
 
 ```
 java version "1.8.0_45"
@@ -143,6 +143,8 @@ Please enjoy the predefined 'admin' val.
 xap>
 ```
 
+#### Deploy a space
+
 We'll start by deploying a single space to the service grid, notice we already have an admin instance in scope to simplify this process:
 
 ```scala
@@ -152,6 +154,8 @@ gsm: org.openspaces.admin.gsm.GridServiceManager = org.openspaces.admin.internal
 xap> gsm.deploy(new org.openspaces.admin.space.SpaceDeployment("mySpace"))
 res0: org.openspaces.admin.pu.ProcessingUnit = org.openspaces.admin.internal.pu.DefaultProcessingUnit@59479eba
 ```
+
+#### Get a space wrapper and execute a task
 
 We'll use some helper method that is imported into the session scope (from `org.openspaces.scala.repl.GigaSpacesScalaReplUtils`) to get a `GigaSpace` proxy:
 
@@ -171,6 +175,8 @@ res1: com.gigaspaces.async.AsyncFuture[Integer] = org.openspaces.core.transactio
 xap> val numberOfInstances = res1.get
 numberOfInstances: Integer = 1
 ```
+
+#### Define a space class
 
 Let's define a new case class and write an entry to the space:
 
@@ -194,15 +200,14 @@ xap> val dataContent = res3.get
 dataContent: String = my data content
 ```
 
-### Configuration
+### <a name="configuration"/>Configuration
 
 It is possible to customize the initialization code, the shutdown code and the initial imports.
 XAP 10.2 introduced alternative method to customize initialization code along with initial imports.
 
 #### Standard method
 
-XAP REPL during initialization phase will load imports from initial imports file and then execute init code. The end of shell session
-will be preceded by execution of shutdown code.
+XAP REPL during initialization phase will load imports from initial imports file and then execute init code. The end of shell session will be preceded by execution of shutdown code.
 
 ##### Initial imports
 
@@ -218,8 +223,7 @@ By default the shutdown code will be loaded from `$GS_HOME/tools/scala/conf/shut
 
 #### New method
 
-The difference between the two methods is that the new one does not use a file with initial imports. Those imports
-should be placed in initialization code script (with import prefix added). Alternative method is used if system property `org.os.scala.repl.newinitstyle` is set as 'yes', 'on' or 'true'.
+The difference between the two methods is that the new one does not use a file with initial imports. Those imports should be placed in initialization code script (with import prefix added). Alternative method is used if system property `org.os.scala.repl.newinitstyle` is set as 'yes', 'on' or 'true'.
 
 ##### Init code
 
@@ -234,7 +238,7 @@ Please refer to `Shutdown code` described above in the standard method.
 
 Predicate is a term that originates from mathematical logic. Basically it means a function that takes one ore more arguments and returns true or false. Predicates are natural way in functional languages to filter objects that satisfy a certain condition. Predicate based queries use one argument predicates which describe constraints that are met by data to retrieve from the space.
 
-Support for predicate based queries on the `GigaSpace` proxy has been in added. This support is based on the new macros feature introduced in Scala 2.10.  Each predicate based query is transformed during compilation into an equivalent [SQLQuery](http://docs.gigaspaces.com/xap101/scala-predicate-based-queries.html).
+Support for predicate based queries on the `GigaSpace` proxy has been in added. It is based on the new macros feature introduced in Scala 2.10.  Each predicate based query is transformed during compilation into an equivalent [SQLQuery](http://docs.gigaspaces.com/xap101/scala-predicate-based-queries.html).
 
 ### <a name="retrieve_object_with_pbq"/>Retrieve object with predicate based query
 
@@ -334,11 +338,11 @@ The previous paragraph has shown usage of predicate based query along with `read
 
 [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html) feature has been extended and now supports Scala based script execution.
 
+`ScalaLocalScriptExecutor` handles task of compiling local scripts. It is worth noting that this executor cannot compile scripts in parallel because of Scala internal mechanisms. Before script gets compiled, it will be wrapped by code that creates parameters used in script, imports certain scala specific classes and executes script with the passed arguments defined in its closure.
+
 ### <a name="scripting_configuration"/>Scripting configuration
 
-Here is how you would configure a processing unit to run a scripting executor with scala support and use it from a client proxy. For detailed information on the `Scripting Executor` framework, see [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html).
-
-`ScalaLocalScriptExecutor` handles task of compiling local scripts. It is worth noting that this executor cannot compile scripts in parallel because of Scala internal mechanisms. Before script gets compiled, it will be wrapped by code that creates parameters used in script, imports certain scala specific classes and executes script with the passed arguments defined in its closure.
+Here is how processing unit is configured to run a scripting executor with scala support and use it from a client proxy. For detailed information on the `Scripting Executor` framework, see [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html).
 
 #### Processing Unit Configuration
 
@@ -403,6 +407,8 @@ Client side configuration is no different than in other scripting languages. For
 - `org.openspaces.remoting.scripting.ScalaTypedResourceLazyLoadingScript` which extends [ResourceLazyLoadingScript](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/ResourceLazyLoadingScript.html).
 
 ### <a name="scripting_example"/>Scripting example
+
+The following example is pretty straightforward. Parameters used inside script are injected by parameter method.
 
 ```scala
 val code = """
