@@ -8,11 +8,13 @@ Integration between XAP (Java) and Scala language is possible, since both use JV
 
 2. [Features] (#features)
 
-3. [Constructor based properties] (#constructor_based_properties)
+3. [Constructor Based Properties] (#constructor_based_properties)
 
 4. [Enhanced Scala REPL] (#enhanced_scala_repl)
 
-5. [Predicate based queries] (#predicate_based_queries)
+5. [Predicate Based Queries] (#predicate_based_queries)
+
+6. [Scripting Executor] (#scripting_executor)
 
 ## <a name="requirements"/>Requirements
 
@@ -194,7 +196,7 @@ Please note that new init code script should also contain necessary imports.
 
 Please refer to `Shutdown code` described above in the standard method.
 
-## <a name="predicate_based_queries"/>Predicate based queries
+## <a name="predicate_based_queries"/>Predicate Based Queries
 
 Predicate is a term that originates from mathematical logic. To simplify, it means a function that takes one ore more arguments and returns true or false. Predicates are natural way in functional languages to filter objects that satisfy a certain condition. Predicate based queries use one argument predicates which describe constraints that are met by data to retrieve from the space.
 
@@ -274,3 +276,89 @@ case class Person @SpaceClassConstructor() (
 |`orderBy().ascending`<br>predicateGigaSpace read { person: Person =><br>  orderBy(person.birthday)==.ascending<br> person.nickName eq null<br>} | `ORDER BY ... ASC`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "nickName is null ORDER BY birthday ASC", <br>  QueryResultType.OBJECT<br>) |
 |`orderBy().descending`<br>predicateGigaSpace read { person: Person =><br>  orderBy(person.birthday).descending<br> person.nickName eq null<br>} | `ORDER BY ... DESC`<br> gigaSpace read new SQLQuery(classOf[Person], <br>  "nickName is null ORDER BY birthday DESC", <br>  QueryResultType.OBJECT<br>) |
 |`groupBy`<br>// groupBy is imported into scope<br>predicateGigaSpace read { person: Person =><br>  groupBy(person.birthday)<br>  person.nickName eq null<br>} | `GROUP BY`<br><br> gigaSpace read new SQLQuery(classOf[Person], <br>  "nickName is null GROUP BY birthday", <br>  QueryResultType.OBJECT<br>) |
+
+## <a name="scripting_executor"/>Scripting Executor
+
+[Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html) feature has been extended and now supports Scala based script execution.
+
+### Configuration
+
+Here is how you would configure a processing unit to run a scripting executor with scala support and use it from a client proxy. For detailed information on the `Scripting Executor` framework, see [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html).
+
+#### Processing Unit Configuration
+
+```xml
+<os-core:embedded-space id="space" name="mySpace"/>
+
+<os-core:giga-space id="gigaSpace" space="space"/>
+
+<bean id="scriptingExecutorImpl" class="org.openspaces.remoting.scripting.DefaultScriptingExecutor">
+  <property name="executors">
+    <map>
+      <entry key="scala">
+	<bean class="org.openspaces.remoting.scripting.ScalaLocalScriptExecutor">
+	</bean>
+      </entry>
+    </map>
+  </property>
+</bean>
+
+<os-remoting:service-exporter id="serviceExporter">
+  <os-remoting:service ref="scriptingExecutorImpl"/>
+</os-remoting:service-exporter>
+
+<os-events:polling-container id="remotingContainer" giga-space="gigaSpace">
+  <os-events:listener ref="serviceExporter"/>
+</os-events:polling-container>
+```
+
+#### Client Side Configuration
+
+```xml
+<os-core:space-proxy  id="space" name="mySpace"/>
+
+<os-core:giga-space id="gigaSpace" space="space"/>
+
+<os-remoting:executor-proxy id="executorScriptingExecutor" giga-space="gigaSpace"
+	interface="org.openspaces.remoting.scripting.ScriptingExecutor">
+  <os-remoting:aspect>
+    <bean class="org.openspaces.remoting.scripting.LazyLoadingRemoteInvocationAspect" />
+  </os-remoting:aspect>
+  <os-remoting:routing-handler>
+	<bean class="org.openspaces.remoting.scripting.ScriptingRemoteRoutingHandler" />
+  </os-remoting:routing-handler>
+  <os-remoting:meta-arguments-handler>
+	<bean class="org.openspaces.remoting.scripting.ScriptingMetaArgumentsHandler" />
+  </os-remoting:meta-arguments-handler>
+</os-remoting:executor-proxy>
+```
+
+### Usage
+
+3 new [Script](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/Script.html) implementations have been added to support compilation and caching of compiled scala scripts. These provide the ability to explicitly set the static type for script parameters which is required when the runtime type is not public. In most cases, there is no need to define these as they can be deduced to use the parameter runtime type.
+
+- `org.openspaces.remoting.scripting.ScalaTypedStaticScript` which extends [StaticScript](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/StaticScript.html).
+- `org.openspaces.remoting.scripting.ScalaTypedStaticResourceScript` which extends [StaticResourceScript](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/StaticResourceScript.html).
+- `org.openspaces.remoting.scripting.ScalaTypedResourceLazyLoadingScript` which extends [ResourceLazyLoadingScript](http://www.gigaspaces.com/docs/JavaDoc10.1/index.html?org/openspaces/remoting/scripting/ResourceLazyLoadingScript.html).
+
+### Example
+
+```scala
+val code = """
+val readData: Any = gigaSpace.read(null)
+val numberAsString = someNumber.toString
+val setAsString = someSet.toString
+numberAsString + " " + someString + " " + setAsString + " " + readData
+"""
+
+val script = new ScalaTypedStaticScript("myScript", "scala", code)
+  .parameter("someNumber", 1)
+  .parameter("someString", "str")
+  // explicit type is requierd because the runtime type of the generated
+  // set is not public
+  .parameter("someSet", Set(1,2,3), classOf[Set[_]])
+
+val result = executor.execute(script)
+
+println("Script execution result: " + result)
+```
