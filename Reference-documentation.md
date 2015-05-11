@@ -332,6 +332,8 @@ The previous paragraph has shown usage of predicate based query along with `read
 
 Here is how you would configure a processing unit to run a scripting executor with scala support and use it from a client proxy. For detailed information on the `Scripting Executor` framework, see [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html).
 
+`ScalaLocalScriptExecutor` handles task of compiling local scripts. It is worth noting that this executor cannot compile scripts in parallel because of Scala internal mechanisms. Before script gets compiled, it will be wrapped by code that creates parameters used in script, imports certain scala specific classes and executes script with the passed arguments defined in its closure.
+
 #### Processing Unit Configuration
 
 Below is presented configuration of a processing unit executing scripts. This piece should be inserted into pu.xml file.
@@ -364,6 +366,8 @@ Below is presented configuration of a processing unit executing scripts. This pi
 Please note that `scriptingExecutorImpl` bean should contain a mapping for 'Scala' type script. Scripts of unknown types are handled by default executor, what is not desired for Scala scripts.
 
 #### Client Side Configuration
+
+Client side configuration is no different than in other scripting languages. For more details please refer to [Dynamic Language Tasks](http://docs.gigaspaces.com/xap101/dynamic-language-tasks.html).
 
 ```xml
 <os-core:space-proxy  id="space" name="mySpace"/>
