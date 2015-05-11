@@ -200,7 +200,7 @@ Please refer to `Shutdown code` described above in the standard method.
 
 ## <a name="predicate_based_queries"/>Predicate Based Queries
 
-Predicate is a term that originates from mathematical logic. To simplify, it means a function that takes one ore more arguments and returns true or false. Predicates are natural way in functional languages to filter objects that satisfy a certain condition. Predicate based queries use one argument predicates which describe constraints that are met by data to retrieve from the space.
+Predicate is a term that originates from mathematical logic. Basically it means a function that takes one ore more arguments and returns true or false. Predicates are natural way in functional languages to filter objects that satisfy a certain condition. Predicate based queries use one argument predicates which describe constraints that are met by data to retrieve from the space.
 
 Support for predicate based queries on the `GigaSpace` proxy has been in added. This support is based on the new macros feature introduced in Scala 2.10.  Each predicate based query is transformed during compilation into an equivalent [SQLQuery](http://docs.gigaspaces.com/xap101/scala-predicate-based-queries.html).
 
