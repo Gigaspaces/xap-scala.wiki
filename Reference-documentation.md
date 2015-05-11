@@ -361,7 +361,7 @@ Below is presented configuration of a processing unit executing scripts. This pi
 </os-events:polling-container>
 ```
 
-Please note that `scriptingExecutorImpl` bean should contain a mapping for 'Scala' type of script. Unknown types of scripts are handled by default executor, what is not desired for Scala scripts.
+Please note that `scriptingExecutorImpl` bean should contain a mapping for 'Scala' type script. Scripts of unknown types are handled by default executor, what is not desired for Scala scripts.
 
 #### Client Side Configuration
 
