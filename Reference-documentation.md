@@ -40,7 +40,9 @@ Integration between XAP (Java) and Scala language is possible, since both use JV
 
 7. [Scala Task Execution] (#scala_task_execution)
 
- 7.1. [Task usage] (#task_usage)
+ 7.1. [Convenient task methods] (#convenient_task_methods)
+
+ 7.2. [Task usage] (#task_usage)
 
 8. [Exemplary project] (#exemplary_project)
 
@@ -420,11 +422,30 @@ println("Script execution result: " + result)
 
 ## <a name="scala_task_execution"/>Scala Task Execution
 
-A wrapper around the `XAP` API provides some sugaring on top of the `GigaSpace#execute` methods.
+A wrapper around the `XAP` API provides some sugaring on top of the `GigaSpace#execute` methods. For more information on Tasks, please refer to [documentation](http://docs.gigaspaces.com/xap101/task-execution-over-the-space.html).
+
+### <a name="convenient_task_methods"/>Convenient task methods
+
+`GigaSpace` wrapper defines a few task related methods that simplify execution of tasks:
+* tasks:
+ * `execute(mapper)`
+ * `execute(mapper, routing)`
+ * `execute(mapper, routing, listener)`
+
+* distributed tasks:
+ * `execute(mapper, reducer)`
+ * `execute(mapper, reducer, routing)`
+
+Where:
+* mapper - function executing task
+* reducer - function gathering results from mappers and producing final result
+* routing - value that decides on which partition should the task be executed
+* listener - handler fired after task has been executed
 
 ### <a name="task_usage"/>Task usage
 
 Import `org.openspaces.scala.core.ScalaGigaSpacesImplicits.ScalaEnhancedGigaSpaceWrapper` into scope to use the methods demonstrated below.
+
 Some examples:
 
 ```scala
@@ -436,12 +457,14 @@ import org.openspaces.scala.core.ScalaGigaSpacesImplicits._
 gigaSpace write Data(id = 1, routing = 2, data = "some data")
 gigaSpace write Data(id = 2, routing = 3, data = "some other data")
 
+// execution of a task
 val asyncFuture1 = gigaSpace.execute { gigaSpace: GigaSpace =>
   gigaSpace.readById(classOf[Data], 1l)
 }
 
 println("Execute1 result: " + asyncFuture1.get())
 
+// execution of a distributed task
 val asyncFuture2 = gigaSpace.execute(
   { gigaSpace: GigaSpace => gigaSpace.read(Data()).data } /* map */,
   { results: Seq[AsyncResult[String]] => results.map { _.getResult() }.mkString } /* reduce */
