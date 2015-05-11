@@ -24,9 +24,11 @@ Integration between XAP (Java) and Scala language is possible, since both use JV
 
 5. [Predicate Based Queries] (#predicate_based_queries)
 
- 5.1. [Usage] (#usage)
+ 5.1. [Retrieve object with predicate based query] (#retrieve_object_with_pbq)
 
  5.2. [Supported queries] (#supported_queries)
+
+ 5.3. [Available operations] (#available_operations)
 
 6. [Scripting Executor] (#scripting_executor)
 
@@ -226,7 +228,7 @@ Predicate is a term that originates from mathematical logic. Basically it means 
 
 Support for predicate based queries on the `GigaSpace` proxy has been in added. This support is based on the new macros feature introduced in Scala 2.10.  Each predicate based query is transformed during compilation into an equivalent [SQLQuery](http://docs.gigaspaces.com/xap101/scala-predicate-based-queries.html).
 
-### <a name="usage"/>Usage
+### <a name="retrieve_object_with_pbq"/>Retrieve object with predicate based query
 
 To use predicate based queries, import `import org.openspaces.scala.core.ScalaGigaSpacesImplicits._` into scope. Then call the `predicate` method on the `GigaSpace` instance as demonstrated:
 
@@ -300,6 +302,25 @@ case class Person @SpaceClassConstructor() (
 |`orderBy().ascending`<br>predicateGigaSpace read { person: Person =><br>  orderBy(person.birthday)==.ascending<br> person.nickName eq null<br>} | `ORDER BY ... ASC`<br> gigaSpace read new SQLQuery(classOf[Person], <br> "nickName is null ORDER BY birthday ASC", <br>  QueryResultType.OBJECT<br>) |
 |`orderBy().descending`<br>predicateGigaSpace read { person: Person =><br>  orderBy(person.birthday).descending<br> person.nickName eq null<br>} | `ORDER BY ... DESC`<br> gigaSpace read new SQLQuery(classOf[Person], <br>  "nickName is null ORDER BY birthday DESC", <br>  QueryResultType.OBJECT<br>) |
 |`groupBy`<br>// groupBy is imported into scope<br>predicateGigaSpace read { person: Person =><br>  groupBy(person.birthday)<br>  person.nickName eq null<br>} | `GROUP BY`<br><br> gigaSpace read new SQLQuery(classOf[Person], <br>  "nickName is null GROUP BY birthday", <br>  QueryResultType.OBJECT<br>) |
+
+### <a name="available_operations"/>Available operations
+
+The previous paragraph has shown usage of predicate based query along with `read` operation. However, other gigaSpace standard operations have corresponding predicate based query operation. Thy can be customized by parameters depending on type of method. The table below presents all available operations with possible customization arguments:
+
+|Operation|Parameters|
+|:-----|---------|
+|read| predicate, timeout, readModifiers |
+|readIfExists| predicate, timeout, readModifiers |
+|readMultiple| predicate, maxEntries, readModifiers |
+|asyncRead| predicate, timeout, readModifiers, listener |
+|take| predicate, timeout, takeModifiers |
+|takeIfExists| predicate, timeout, takeModifiers |
+|takeMultiple| predicate, maxEntries, takeModifiers |
+|asyncTake| predicate, timeout, takeModifiers, listener |
+|change| predicate, changeSet, timeout, changeModifiers |
+|asyncChange| predicate, changeSet, timeout, changeModifiers, listener |
+|count| predicate, countModifiers |
+|clear| predicate, clearModifiers |
 
 ## <a name="scripting_executor"/>Scripting Executor
 
