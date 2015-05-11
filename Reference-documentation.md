@@ -10,7 +10,7 @@ Integration between XAP (Java) and Scala language is possible, since both use JV
 
 3. [Constructor Based Properties] (#constructor_based_properties)
 
- 3.1. [Space class example] (#space_class_example)
+ 3.1. [Scala space class example] (#scala_space_class_example)
 
  3.2. [Considerations] (#considerations)
 
@@ -61,7 +61,7 @@ All of them will be described in more detail in the next paragraphs.
 
 Space classes are annotated so that analysis on their properties can be performed. By default, the properties are bean properties (the ones with corresponding getters and setters methods). The `com.gigaspaces.annotation.pojo.SpaceClassConstructor` annotation modifies this behavior so that properties are based on parameters defined in constructor. This allows data class properties to be immutable.
 
-### <a name="space_class_example"/>Space class example
+### <a name="scala_space_class_example"/>Scala space class example
 
 ```scala
 package org.openspaces.scala.example.data
