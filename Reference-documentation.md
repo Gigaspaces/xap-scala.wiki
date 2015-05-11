@@ -58,8 +58,8 @@ XAP-scala introduces the following features:
 * constructor based properties - annotations that enable defining immutable properties of space objects,
 * predicate based queries - more natural way of writing queries to the space,
 * enhanced Scala REPL - extension of Scala REPL,
-* scripting executor - feature allowing to run Scala code,
-* Scala task execution - simplified method of defining tasks and distributed tasks.
+* scripting executor - feature allowing to run Scala code as a script,
+* Scala task execution - simplified method of defining Scala tasks and distributed tasks.
 
 All of them will be described in more detail in the next paragraphs.
 
